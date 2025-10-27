@@ -1,73 +1,53 @@
-# React + TypeScript + Vite
+🧠 Project Display Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A full-stack web platform where users can register, showcase their completed projects, upload multiple photos, describe their tech stack, and share hosted project links.
+Built with React, TypeScript, Vite, Tailwind CSS, Appwrite, and React Query.
 
-Currently, two official plugins are available:
+🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+🔐 User registration and login
 
-## React Compiler
+📸 Upload and manage project photos
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+🧰 Display tech stack and project description
 
-## Expanding the ESLint configuration
+🌐 Share hosted project links
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+🎨 Styled using Tailwind CSS
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+⚡ Powered by Vite for fast development
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+🧩 Tech Stack
+Technology	Purpose
+React + TypeScript	Frontend framework
+Vite	Development/build tool
+Tailwind CSS	Styling
+Appwrite	Backend & authentication
+React Query	API data fetching and caching
+🛠️ Getting Started
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1️⃣ Clone the repository
+git clone https://github.com/Vibhaj20/Project-display-platform.git
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+2️⃣ Navigate into the folder
+cd Project-display-platform
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+3️⃣ Install dependencies
+npm install
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+4️⃣ Run the development server
+npm run dev
+
+
+Then open the URL printed in your terminal (usually http://localhost:5173
+).
+
+🧱 Project Structure
+Project-display-platform/
+│
+├── public/              # Static assets
+├── src/                 # React components, pages, etc.
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
