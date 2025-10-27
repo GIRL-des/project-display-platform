@@ -1,53 +1,66 @@
-🧠 Project Display Platform
+# 🚀 Project Display Platform  
 
-A full-stack web platform where users can register, showcase their completed projects, upload multiple photos, describe their tech stack, and share hosted project links.
-Built with React, TypeScript, Vite, Tailwind CSS, Appwrite, and React Query.
+A full-stack web platform where users can **register, showcase their completed projects, upload multiple photos, describe their tech stack, and share hosted project links**.  
+Built with **React, TypeScript, Vite, Tailwind CSS, Appwrite, and React Query**.
 
-🚀 Features
+---
 
-🔐 User registration and login
+## 🌟 Features  
 
-📸 Upload and manage project photos
+- 🔐 User registration and login  
+- 📸 Upload and manage project photos  
+- 🧰 Display tech stack and project descriptions  
+- 🌐 Share hosted project links  
+- 🎨 Styled using Tailwind CSS  
+- ⚡ Powered by Vite for lightning-fast development  
 
-🧰 Display tech stack and project description
+---
 
-🌐 Share hosted project links
+## 🧩 Tech Stack  
 
-🎨 Styled using Tailwind CSS
+| Technology | Purpose |
+|-------------|----------|
+| **React + TypeScript** | Frontend framework |
+| **Vite** | Development/build tool |
+| **Tailwind CSS** | Styling |
+| **Appwrite** | Backend & authentication |
+| **React Query** | API data fetching and caching |
 
-⚡ Powered by Vite for fast development
+---
 
-🧩 Tech Stack
-Technology	Purpose
-React + TypeScript	Frontend framework
-Vite	Development/build tool
-Tailwind CSS	Styling
-Appwrite	Backend & authentication
-React Query	API data fetching and caching
-🛠️ Getting Started
+## 🛠️ Getting Started  
 
-1️⃣ Clone the repository
-git clone https://github.com/Vibhaj20/Project-display-platform.git
+Follow these steps to run the project locally 👇  
 
-2️⃣ Navigate into the folder
-cd Project-display-platform
+### 1️⃣ Clone the repository  
+## 🚀 Run the Project Locally
 
-3️⃣ Install dependencies
-npm install
-
-4️⃣ Run the development server
-npm run dev
+Follow these steps to set up and run the project on your local system 👇
 
 
-Then open the URL printed in your terminal (usually http://localhost:5173
-).
+# 1️⃣ Clone the repository
 
-🧱 Project Structure
-Project-display-platform/
-│
-├── public/              # Static assets
-├── src/                 # React components, pages, etc.
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
+## 🧾 How to Run the Project
+
+1. **Clone this repo**
+   ```bash
+   git clone [https://github.com/YourOrgName/client.git](https://github.com/Vibhaj20/Project-display-platform.git)
+   Go inside the folder
+
+2. **Go inside the folder**
+    ```
+     cd Project-display-platform
+
+1. **Install dependencies**
+   ```bash
+   npm install
+
+2. **Run the app**
+    ```
+    npm run dev
+
+1. **The app will start at:**
+   ```bash
+    http://localhost:5173
+
+
