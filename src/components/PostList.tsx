@@ -12,6 +12,7 @@ export interface Post {
   like_count?: number;
   comment_count?: number;
    repo_url?: string;
+    project_demo_images?: string[];  
 }
 
 const fetchPosts = async (): Promise<Post[]> => {
@@ -39,7 +40,7 @@ export const PostList = () => {
   console.log(data);
 
   return (
-    <div className="flex flex-wrap gap-6 justify-center">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 justify-start">
       {data?.map((post, key) => (
         <PostItem post={post} key={key} />
       ))}

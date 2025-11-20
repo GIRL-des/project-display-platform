@@ -7,9 +7,9 @@ interface CommunityInput {
   name: string;
   description: string;
 }
+
 const createCommunity = async (community: CommunityInput) => {
   const { error, data } = await supabase.from("communities").insert(community);
-
   if (error) throw new Error(error.message);
   return data;
 };
@@ -17,6 +17,7 @@ const createCommunity = async (community: CommunityInput) => {
 export const CreateCommunity = () => {
   const [name, setName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
+
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -32,43 +33,57 @@ export const CreateCommunity = () => {
     e.preventDefault();
     mutate({ name, description });
   };
+
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-4">
-      <h2 className="text-6xl font-bold mb-6 text-center bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-        Create New Community
-      </h2>
-      <div>
-        <label htmlFor="name" className="block mb-2 font-medium">
+    <form
+      onSubmit={handleSubmit}
+      className="w-full space-y-6"
+    >
+
+
+      {/* Community Name */}
+      <div className="space-y-2">
+        <label htmlFor="name" className="text-lg font-semibold text-black">
           Community Name
         </label>
         <input
-          type="text"
           id="name"
+          type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full border border-white/10 bg-transparent p-2 rounded"
+          className="w-full p-3 rounded-lg border border-[#D9CFC7] bg-white text-black placeholder-gray-500 focus:ring-2 focus:ring-[#C9B59C] outline-none transition"
+          placeholder="E.g., AI Builders, Python Devs"
           required
         />
       </div>
-      <div>
-        <label htmlFor="description" className="block mb-2 font-medium">
+
+      {/* Description */}
+      <div className="space-y-2">
+        <label htmlFor="description" className="text-lg font-semibold text-black">
           Description
         </label>
         <textarea
           id="description"
+          rows={3}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full border border-white/10 bg-transparent p-2 rounded"
-          rows={3}
+          className="w-full p-3 rounded-lg border border-[#D9CFC7] bg-white text-black placeholder-gray-500 focus:ring-2 focus:ring-[#C9B59C] outline-none transition"
+          placeholder="Describe what this community is about…"
         />
       </div>
+
+      {/* Button */}
       <button
         type="submit"
-        className="bg-purple-500 text-white px-4 py-2 rounded cursor-pointer"
+        disabled={isPending}
+        className="w-full py-3 rounded-lg text-lg font-semibold text-black bg-[#C9B59C] hover:bg-[#BCA588] transition shadow-sm"
       >
         {isPending ? "Creating..." : "Create Community"}
       </button>
-      {isError && <p className="text-red-500">Error creating community.</p>}
+
+      {isError && (
+        <p className="text-red-600 text-center">Error creating community.</p>
+      )}
     </form>
   );
 };

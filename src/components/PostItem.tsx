@@ -1,49 +1,104 @@
-import { Link } from "react-router";
-import type{ Post } from "./PostList";
+// src/components/PostItem.tsx
+import { Link } from "react-router-dom";
+import type { Post } from "./PostList";
 
 interface Props {
   post: Post;
 }
 
 export const PostItem = ({ post }: Props) => {
+  // Prefer first project demo image if available, otherwise fallback to image_url
+  const mainImage = post.project_demo_images?.[0] ?? post.image_url ?? "";
+
   return (
-    <div className="relative group">
-      <div className="absolute -inset-1 rounded-[20px] bg-gradient-to-r from-pink-600 to-purple-600 blur-sm opacity-0 group-hover:opacity-50 transition duration-300 pointer-events-none"></div>
+    <div className="relative">
+      {/* subtle gradient glow on hover (doesn't darken the card) */}
+      <div
+        className=" w-full absolute -inset-1 rounded-[18px] opacity-0 pointer-events-none transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: "linear-gradient(135deg, rgba(201,181,156,0.25), rgba(217,207,199,0.25))",
+          filter: "blur(10px)",
+        }}
+      />
+
       <Link to={`/post/${post.id}`} className="block relative z-10">
-        <div className="w-80 h-76 bg-[rgb(24,27,32)] border border-[rgb(84,90,106)] rounded-[20px] text-white flex flex-col p-5 overflow-hidden transition-colors duration-300 group-hover:bg-gray-800">
-          {/* Header: Avatar and Title */}
-          <div className="flex items-center space-x-2">
+        <div
+          className="w-80 rounded-[18px] shadow-sm flex flex-col p-4 transition-transform duration-200 hover:-translate-y-1"
+          style={{
+            backgroundColor: "#FFFFFF",
+            border: "1px solid #D9CFC7",
+            color: "#000",
+          }}
+        >
+          {/* Header */}
+          <div className="flex items-center gap-3 mb-3">
             {post.avatar_url ? (
               <img
                 src={post.avatar_url}
-                alt="User Avatar"
-                className="w-[35px] h-[35px] rounded-full object-cover"
+                alt="User avatar"
+                className="w-10 h-10 rounded-full object-cover border"
               />
             ) : (
-              <div className="w-[35px] h-[35px] rounded-full bg-gradient-to-tl from-[#8A2BE2] to-[#491F70]" />
+              <div
+                className="w-10 h-10 rounded-full flex items-center justify-center border"
+                style={{ background: "linear-gradient(135deg,#C9B59C,#D9CFC7)" }}
+              >
+                <span className="text-sm font-semibold text-black">
+                  {String(post.title || "U")[0]?.toUpperCase() ?? "U"}
+                </span>
+              </div>
             )}
-            <div className="flex flex-col flex-1">
-              <div className="text-[20px] leading-[22px] font-semibold mt-2">
+
+            <div className="flex-1 min-w-0">
+              <div className="text-[18px] font-semibold text-black truncate">
                 {post.title}
               </div>
             </div>
           </div>
 
-          {/* Image Banner */}
-          <div className="mt-2 flex-1">
+          {/* Banner image — larger & consistent height */}
+          <div className="flex-1 mb-3">
             <img
-              src={post.image_url}
+              src={mainImage}
               alt={post.title}
-              className="w-full rounded-[20px] object-cover max-h-[150px] mx-auto"
+              className="w-full h-48 object-cover rounded-[12px] "
+              // avoid broken image crash in case empty string
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = "none";
+              }}
             />
           </div>
-          <div className="flex justify-around items-center">
-            <span className="cursor-pointer h-10 w-[50px] px-1 flex items-center justify-center font-extrabold rounded-lg">
-              ❤️ <span className="ml-2">{post.like_count ?? 0}</span>
-            </span>
-            <span className="cursor-pointer h-10 w-[50px] px-1 flex items-center justify-center font-extrabold rounded-lg">
-              💬 <span className="ml-2">{post.comment_count ?? 0}</span>
-            </span>
+
+          {/* Counts / Footer */}
+          <div className="flex items-center justify-between mt-2 text-sm text-gray-700">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="like"
+                className="flex items-center gap-2 font-semibold"
+              >
+                <span>❤️</span>
+                <span>{post.like_count ?? 0}</span>
+              </button>
+              <div className="flex items-center gap-2 font-semibold">
+                <span>💬</span>
+                <span>{post.comment_count ?? 0}</span>
+              </div>
+            </div>
+
+            {/* small repo indicator (if present) */}
+            {post.repo_url ? (
+              <a
+                href={post.repo_url}
+                onClick={(e) => e.stopPropagation()} // prevent Link navigation when clicking the anchor
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs px-2 py-1 rounded border bg-[#EFE9E3] text-black"
+                title={post.repo_url}
+              >
+                Repo
+              </a>
+            ) : null}
           </div>
         </div>
       </Link>

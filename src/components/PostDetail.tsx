@@ -26,13 +26,12 @@ function formatDate(dateStr?: string) {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-function truncateMiddle(s?: string, max = 60) {
-  if (!s) return "";
-  if (s.length <= max) return s;
-  const half = Math.floor((max - 3) / 2);
-  return `${s.slice(0, half)}...${s.slice(s.length - half)}`;
-}
-
+/**
+ * PostDetail — updated UI
+ * - left column: banner (large) + stacked demo images (consistent)
+ * - right column: title, repo, content, likes, comments
+ * - theme: warm-beige palette, black text
+ */
 export const PostDetail = ({ postId }: Props) => {
   const { data, error, isLoading } = useQuery<Post, Error>({
     queryKey: ["post", postId],
@@ -41,12 +40,12 @@ export const PostDetail = ({ postId }: Props) => {
 
   if (isLoading) {
     return (
-      <div className="max-w-3xl mx-auto p-6">
-        <div className="h-12 bg-gray-300 rounded w-3/4 mb-6 animate-pulse" />
+      <div className="max-w-5xl mx-auto p-6">
+        <div className="h-8 bg-[#EFE9E3] rounded w-1/3 mb-6 animate-pulse" />
         <div className="space-y-4">
-          <div className="h-64 bg-gray-300 rounded animate-pulse" />
-          <div className="h-6 bg-gray-300 rounded w-full animate-pulse" />
-          <div className="h-36 bg-gray-300 rounded animate-pulse" />
+          <div className="h-96 bg-[#EFE9E3] rounded animate-pulse" />
+          <div className="h-6 bg-[#EFE9E3] rounded w-full animate-pulse" />
+          <div className="h-32 bg-[#EFE9E3] rounded animate-pulse" />
         </div>
       </div>
     );
@@ -54,118 +53,140 @@ export const PostDetail = ({ postId }: Props) => {
 
   if (error) {
     return (
-      <div className="max-w-3xl mx-auto p-6 text-red-600">
+      <div className="max-w-5xl mx-auto p-6 text-red-600">
         Error loading post: {error.message}
       </div>
     );
   }
 
   if (!data) {
-    return <div className="max-w-3xl mx-auto p-6">Post not found</div>;
+    return <div className="max-w-5xl mx-auto p-6">Post not found</div>;
   }
 
+  const handleCopyRepo = async (url?: string) => {
+    if (!url) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        // optionally show toast/snackbar — not implemented here
+      } else {
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+    } catch {
+      // fail silently for now
+    }
+  };
+
   return (
-    <article className="max-w-3xl mx-auto p-6 space-y-6">
-      {/* Title */}
-      <header className="text-center">
-        <h1 className="text-6xl font-bold mb-6 text-center bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-          {data.title}
-        </h1>
-        <div className="mt-2 text-sm text-gray-500">Posted {formatDate(data.created_at)}</div>
-      </header>
+    <div className="w-full mx-auto p-6 max-w-6xl bg-[#F9F8F6]">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
 
-      {/* Image */}
-      {data.image_url ? (
-        <figure className="rounded-lg overflow-hidden shadow-md">
-          <img
-            src={data.image_url}
-            alt={data.title}
-            className="w-full h-[420px] md:h-[480px] object-cover"
-          />
-        </figure>
-      ) : (
-        <div className="w-full h-64 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400">
-          No image
-        </div>
-      )}
-
-      {/* Repo link (keeps same position as you had) */}
-      <div className="flex items-center justify-between rounded-md border px-4 py-3 bg-gray">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-md flex items-center justify-center bg-gray-100 text-gray-700">
-            {/* small GitHub glyph (simple) */}
-            <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden>
-              <path
-                fill="currentColor"
-                d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.5-1.3-1.2-1.7-1.2-1.7-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.7-1.3-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.3-.1-.3-.5-1.6.1-3.3 0 0 1-.3 3.4 1.2a11.7 11.7 0 016.2 0c2.3-1.5 3.4-1.2 3.4-1.2.6 1.7.2 3 .1 3.3.8.9 1.2 2 1.2 3.3 0 4.6-2.7 5.6-5.3 5.9.4.3.8 1 .8 2v3c0 .3.2.7.8.6A12 12 0 0012 .5z"
+        {/* LEFT: Banner + stacked demo images */}
+        <div className="space-y-6">
+          {/* Banner */}
+          {data.image_url ? (
+            <figure className="rounded-lg overflow-hidden shadow-md border border-[#EFE9E3] bg-white">
+              <img
+                src={data.image_url}
+                alt={data.title}
+                className="w-full h-[360px] md:h-[420px] object-cover"
               />
-            </svg>
-          </div>
+            </figure>
+          ) : (
+            <div className="w-full h-64 rounded-lg bg-[#EFE9E3] flex items-center justify-center text-gray-500 border border-[#EFE9E3]">
+              No banner image
+            </div>
+          )}
 
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-white-800">REPO-link</span>
-            {data.repo_url ? (
-              <a
-                href={data.repo_url}
-                className="text-sm text-indigo-600 hover:underline max-w-[80vw] md:max-w-[560px] truncate"
-                target="_blank"
-                rel="noopener noreferrer"
-                title={data.repo_url}
-              >
-                {truncateMiddle(data.repo_url, 80)}
-              </a>
-            ) : (
-              <span className="text-sm text-gray-500">No repo link provided</span>
-            )}
-          </div>
+          {/* Demo images (stacked, consistent sizes) */}
+          {data.project_demo_images && data.project_demo_images.length > 0 ? (
+            <div className="space-y-3">
+              {data.project_demo_images.map((url, idx) => (
+                <div key={idx} className="rounded-md overflow-hidden border border-[#EFE9E3] bg-white">
+                  <img
+                    src={url}
+                    alt={`Demo ${idx + 1}`}
+                    className="w-full h-48 object-cover"
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
 
-        {data.repo_url && (
-          <div className="flex items-center gap-2">
-            <a
-              href={data.repo_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3 py-1 rounded bg-indigo-600 text-white text-sm hover:bg-indigo-500"
+        {/* RIGHT: Title, repo, content, meta, likes, comments */}
+        <div className="space-y-6">
+          {/* Title */}
+          <header>
+            <h1
+              className="text-4xl md:text-5xl font-extrabold leading-tight"
+              style={{
+                background: "linear-gradient(90deg,#C9B59C,#D9CFC7)",
+                WebkitBackgroundClip: "text",
+                color: "transparent",
+              }}
             >
-              Open
-            </a>
-            <button
-              type="button"
-              onClick={() => navigator.clipboard?.writeText(data.repo_url ?? "")}
-              className="px-2 py-1 rounded border border-gray-200 text-sm text-gray-700 hover:bg-gray-50"
-              title="Copy repo URL"
-              aria-label="Copy repo URL"
-            >
-              Copy
-            </button>
+              {data.title}
+            </h1>
+            <div className="mt-2 text-sm text-gray-600">Posted on {formatDate(data.created_at)}</div>
+          </header>
+
+          {/* Repo panel */}
+          <div className="rounded-md border bg-white px-4 py-3 flex items-center justify-between border-[#EFE9E3]">
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-medium text-black">Repository</div>
+              {data.repo_url ? (
+                <a
+                  href={data.repo_url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-sm text-[#0f4bd6] hover:underline truncate block max-w-full"
+                  title={data.repo_url}
+                >
+                  {data.repo_url}
+                </a>
+              ) : (
+                <div className="text-sm text-gray-500">No repo provided</div>
+              )}
+            </div>
+
+            <div className="ml-4 flex-shrink-0">
+              {data.repo_url ? (
+                <button
+                  onClick={() => handleCopyRepo(data.repo_url)}
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-md border bg-[#D9CFC7] text-black hover:opacity-95"
+                  aria-label="Copy repo URL"
+                >
+                  Copy
+                </button>
+              ) : null}
+            </div>
           </div>
-        )}
-      </div>
 
-      {/* Content */}
-      <div className="prose max-w-none rounded-md border h-40 w-full p-3 ">
-        <p className="whitespace-pre-wrap text-black-800">{data.content}</p>
-      </div>
+          {/* Content */}
+          <article className="rounded-md border bg-white p-4 border-[#EFE9E3]">
+            <p className="text-black whitespace-pre-wrap">{data.content}</p>
+          </article>
 
-      {/* Meta + actions */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="text-sm text-gray-600">
-          Posted on {formatDate(data.created_at)}
-        </div>
+          {/* Actions: like + date */}
+          <div className="flex items-center justify-between">
+            <div className="text-sm text-gray-600">Posted on {formatDate(data.created_at)}</div>
+            <LikeButton postId={postId} />
+          </div>
 
-        <div className="flex items-center gap-3">
-          
-
-          {/* Your Like button component */}
-          <LikeButton postId={postId} />
+          {/* Comments */}
+          <div>
+            <CommentSection postId={postId} />
+          </div>
         </div>
       </div>
-
-      {/* Comments */}
-      <div>
-        <CommentSection postId={postId} />
-      </div>
-    </article>
+    </div>
   );
 };

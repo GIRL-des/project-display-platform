@@ -9,9 +9,13 @@ import { CommunityPage } from "./pages/CommunityPage";
 
 function App() {
   return (
-    <div className="min-h-screen bg-black text-gray-100 transition-opacity duration-700 pt-20">
+    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans transition-all duration-500">
+      
+      {/* Navbar */}
       <Navbar />
-      <div className="container mx-auto px-4 py-6">
+
+      {/* Main Layout */}
+      <main className="mx-auto max-w-6xl px-5 sm:px-8 py-10">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/create" element={<CreatePostPage />} />
@@ -20,7 +24,7 @@ function App() {
           <Route path="/communities" element={<CommunitiesPage />} />
           <Route path="/community/:id" element={<CommunityPage />} />
         </Routes>
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 // src/components/CreatePost.tsx
 import type { ChangeEvent } from "react";
 import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../supabase-client";
 import { useAuth } from "../context/AuthContext";
 import type { Community } from "./CommunityList";
@@ -12,48 +12,67 @@ interface PostInput {
   content: string;
   avatar_url: string | null;
   community_id?: number | null;
-  repo_url?: string | null; // <-- added
+  repo_url?: string | null;
+  project_demo_images?: string[] | null;
 }
 
-const createPost = async (post: PostInput, imageFile: File) => {
-  const filePath = `${post.title}-${Date.now()}-${imageFile.name}`;
+const sanitizeFileName = (name: string) =>
+  name.replace(/[^a-zA-Z0-9._-]/g, "-").replace(/-+/g, "-");
 
-  const { error: uploadError } = await supabase.storage
-    .from("post-images")
-    .upload(filePath, imageFile);
+const createPost = async (post: PostInput, imageFile: File, demoFiles: File[]) => {
+  const bannerPath = `${post.title}-${Date.now()}-${sanitizeFileName(imageFile.name)}`;
+  const bucket = supabase.storage.from("post-images");
 
+  const { error: uploadError } = await bucket.upload(bannerPath, imageFile);
   if (uploadError) throw new Error(uploadError.message);
 
-  const { data: publicURLData } = supabase.storage
-    .from("post-images")
-    .getPublicUrl(filePath);
+  const { data: bannerUrl } = bucket.getPublicUrl(bannerPath);
+  const bannerPublicUrl = bannerUrl?.publicUrl ?? null;
 
-  const publicUrl = publicURLData?.publicUrl ?? null;
+  let demoImageUrls: string[] = [];
 
-  // Insert and return the created row (so repo_url is returned)
+  if (demoFiles.length > 0) {
+    const uploads = demoFiles.map(async (file) => {
+      const path = `demo-${Date.now()}-${sanitizeFileName(file.name)}`;
+      const { error } = await bucket.upload(path, file);
+      if (error) throw new Error(error.message);
+
+      const { data } = bucket.getPublicUrl(path);
+      return data.publicUrl;
+    });
+
+    demoImageUrls = await Promise.all(uploads);
+  }
+
   const { data, error } = await supabase
     .from("posts")
     .insert({
       ...post,
-      image_url: publicUrl,      // keep existing behavior
-      repo_url: post.repo_url ?? null, // explicitly include repo_url
+      image_url: bannerPublicUrl,
+      repo_url: post.repo_url ?? null,
+      project_demo_images: demoImageUrls.length ? demoImageUrls : null,
     })
-    .select() // ensure the inserted row is returned
+    .select()
     .single();
 
   if (error) throw new Error(error.message);
-
   return data;
 };
 
 export const CreatePost = () => {
-  const [title, setTitle] = useState<string>("");
-  const [content, setContent] = useState<string>("");
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
   const [communityId, setCommunityId] = useState<number | null>(null);
-  const [repoUrl, setRepoUrl] = useState<string>(""); // state for repo url
+  const [repoUrl, setRepoUrl] = useState("");
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [bannerPreview, setBannerPreview] = useState<string | null>(null);
+
+  const [demoFiles, setDemoFiles] = useState<File[]>([]);
+  const [demoPreviews, setDemoPreviews] = useState<string[]>([]);
 
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const { data: communities } = useQuery<Community[], Error>({
     queryKey: ["communities"],
@@ -61,13 +80,34 @@ export const CreatePost = () => {
   });
 
   const { mutate, isPending, isError } = useMutation({
-    mutationFn: (data: { post: PostInput; imageFile: File }) => {
-      return createPost(data.post, data.imageFile);
+    mutationFn: (data: { post: PostInput; imageFile: File; demoFiles: File[] }) =>
+      createPost(data.post, data.imageFile, data.demoFiles),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
   });
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
+  // ⭐ HANDLE BANNER FILE
+  const handleBannerFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setSelectedFile(file);
+
+    if (file) setBannerPreview(URL.createObjectURL(file));
+    else setBannerPreview(null);
+  };
+
+  // ⭐ HANDLE DEMO FILES
+  const handleDemoFiles = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    setDemoFiles(files);
+
+    const previews = files.map((file) => URL.createObjectURL(file));
+    setDemoPreviews(previews);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!selectedFile) return;
 
     mutate({
@@ -76,100 +116,110 @@ export const CreatePost = () => {
         content,
         avatar_url: user?.user_metadata?.avatar_url || null,
         community_id: communityId,
-        repo_url: repoUrl ? repoUrl : null, // <-- ensure repo_url is sent
+        repo_url: repoUrl || null,
       },
       imageFile: selectedFile,
+      demoFiles,
     });
   };
 
-  const handleCommunityChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    setCommunityId(value ? Number(value) : null);
-  };
-
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
-    }
-  };
-
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-4 gap-3">
+    <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-6">
+
+      {/* TITLE */}
       <div>
-        <label htmlFor="title" className="block mb-2 font-medium">
-          Title
-        </label>
+        <label className="block font-medium">Title</label>
         <input
           type="text"
-          id="title"
+          className="w-full bg-[#F9F8F6] border border-black/10 p-2 rounded"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full border border-white/20 bg-transparent p-2 rounded"
-          required
-        />
-      </div>
-      <div>
-        <label htmlFor="content" className="block mb-2 font-medium">
-          Content
-        </label>
-        <textarea
-          id="content"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          className="w-full border border-white/20 bg-transparent p-2 rounded"
-          rows={5}
           required
         />
       </div>
 
+      {/* CONTENT */}
       <div>
-        <label htmlFor="repo" className="block mb-2 font-medium">
-          git_repo(optional)
-        </label>
+        <label className="block font-medium">Content</label>
+        <textarea
+          rows={5}
+          className="w-full bg-[#F9F8F6] border border-black/10 p-2 rounded"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          required
+        />
+      </div>
+
+      {/* REPO */}
+      <div>
+        <label className="block font-medium">GitHub Repo (optional)</label>
         <input
-          className="w-full border border-white/20 bg-transparent p-2 rounded"
-          id="repo"
           type="url"
-          placeholder="https://github.com/username/repo"
+          className="w-full bg-[#F9F8F6] border border-black/10 p-2 rounded"
           value={repoUrl}
           onChange={(e) => setRepoUrl(e.target.value)}
         />
       </div>
 
-      <div className="gap-5">
-        <label className="p-2 "> Select Community</label>
+      {/* COMMUNITY */}
+      <div>
+        <label className="block font-medium">Select Community</label>
         <select
-          id="community"
-          onChange={handleCommunityChange}
-          className="w-full border border-white/20 bg-transparent p-2 rounded"
+          className="w-full bg-[#F9F8F6] border border-black/10 p-2 rounded"
+          onChange={(e) => setCommunityId(Number(e.target.value))}
         >
-          <option value={""}> -- Choose a Community -- </option>
-
-          {communities?.map((community, key) => (
-            <option className="text-black p-1 w-10" key={key} value={community.id}>
-              {community.name}
+          <option value="">-- Select --</option>
+          {communities?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
             </option>
           ))}
         </select>
       </div>
 
+      {/* BANNER UPLOAD */}
       <div>
-        <label htmlFor="image" className="block mb-2 font-medium">
-          Upload Image
-        </label>
-        <input
-          type="file"
-          id="image"
-          accept="image/*"
-          onChange={handleFileChange}
-          className="w-full border border-white/20 bg-transparent p-2 rounded"
-        />
+        <label className="block font-medium">Banner Image</label>
+        <input type="file" accept="image/*" onChange={handleBannerFile} />
+
+        {/* ⭐ Banner Preview */}
+        {bannerPreview && (
+          <img
+            src={bannerPreview}
+            alt="Banner Preview"
+            className="w-40 h-28 object-cover rounded-md mt-3 border shadow-sm"
+          />
+        )}
       </div>
-      <button type="submit" className="bg-purple-500 text-white px-4 py-2 rounded cursor-pointer" disabled={isPending}>
+
+      {/* DEMO IMAGES UPLOAD */}
+      <div>
+        <label className="block font-medium">Project Demo Images</label>
+        <input type="file" multiple accept="image/*" onChange={handleDemoFiles} />
+
+        {/* ⭐ Demo Previews */}
+        {demoPreviews.length > 0 && (
+          <div className="flex flex-wrap gap-3 mt-3">
+            {demoPreviews.map((url, idx) => (
+              <img
+                key={idx}
+                src={url}
+                className="w-24 h-24 object-cover rounded-md border shadow-sm"
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <button
+        type="submit"
+        disabled={isPending}
+        className="w-full bg-[#C9B59C] text-black py-2 rounded-md font-semibold"
+      >
         {isPending ? "Creating..." : "Create Post"}
       </button>
 
-      {isError && <p className="text-red-500"> Error creating post.</p>}
+      {isError && <p className="text-red-500">Error creating post.</p>}
     </form>
   );
 };
